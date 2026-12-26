@@ -1,6 +1,11 @@
 # 放入 liayme/zwrt-uboot 仓库的 .github/workflows/build-g7615av5.yml
 # 推送到 main 即自动触发；也可在 Actions 页面手动 workflow_dispatch。
 #
+# v5 变更（相对 v4）：
+#   同步上游 fxfall/zwrt-uboot 的 7 个新提交（ZX279133 冷启动 MDIO/POR/GE PHY、
+#   bootmeta 范围守卫、SPI-NAND FIT boot 修复等）后重新编译。
+#   g7615av5 已是实测通过机型，BOARDS_FILTER 收窄为 "g7615av5"，不再生成
+#   g7615av5_probe 只读探针版，减少构建时间与产物冗余。
 # v4 变更（相对 v3）：
 #   修复 Run #2 的二进制损坏问题：仓库根 .gitattributes 有 `* text eol=lf`，
 #   且 binary 白名单未含 .uimg / ELF，导致第 8 步 `git add -f out/g7615av5`
@@ -78,7 +83,7 @@ jobs:
           fi
           echo "=== generated profiles ==="
           ls board/zte/zx27913x/profiles/ | wc -l
-          ls configs/zte_g7615av5*_defconfig
+          ls configs/zte_g7615av5_defconfig
           grep -E 'CONFIG_(TARGET_ZTE_ZX27913X|ZWRT_BOARD_G7615AV5|DEFAULT_DEVICE_TREE)' \
             configs/zte_g7615av5_defconfig
 
@@ -96,13 +101,13 @@ jobs:
           ls -l diagbuild/.config
           rm -rf diagbuild
 
-      - name: Build g7615av5 production + probe U-Boot and zwrt-bootctl
+      - name: Build g7615av5 production U-Boot and zwrt-bootctl
         env:
           CROSS_COMPILE: aarch64-linux-gnu-
-          BOARDS_FILTER: "g7615av5 g7615av5_probe"
+          BOARDS_FILTER: "g7615av5"
           JOBS: "4"
         run: |
-          echo "=== invoking build_all_zwrt_zte.sh (2 targets) ==="
+          echo "=== invoking build_all_zwrt_zte.sh (1 target: g7615av5, no probe) ==="
           if ! bash tools/zwrt_zte/build_all_zwrt_zte.sh out/g7615av5; then
             rc=$?
             echo "" >&2
