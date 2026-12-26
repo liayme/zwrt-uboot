@@ -1,0 +1,1 @@
+cmd_drivers/net/built-in.a := rm -f drivers/net/built-in.a; aarch64-linux-gnu-gcc-ar rcTP drivers/net/built-in.a drivers/net/airoha/built-in.a drivers/net/mscc_eswitch/built-in.a drivers/net/phy/built-in.a drivers/net/qe/built-in.a drivers/net/ti/built-in.a drivers/net/zte_zx27913x_eth.o drivers/net/zx279201_lan1.o

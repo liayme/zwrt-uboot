@@ -1,0 +1,13 @@
+include/config/auto.conf: include/config.h \
+ /home/runner/work/zwrt-uboot/zwrt-uboot/include/linux/kconfig.h \
+ include/generated/autoconf.h \
+ /home/runner/work/zwrt-uboot/zwrt-uboot/include/configs/zte_zx27913x.h \
+ /home/runner/work/zwrt-uboot/zwrt-uboot/arch/arm/include/asm/config.h \
+ /home/runner/work/zwrt-uboot/zwrt-uboot/include/linux/kconfig.h \
+ /home/runner/work/zwrt-uboot/zwrt-uboot/include/config_fallbacks.h
+/home/runner/work/zwrt-uboot/zwrt-uboot/include/linux/kconfig.h:
+include/generated/autoconf.h:
+/home/runner/work/zwrt-uboot/zwrt-uboot/include/configs/zte_zx27913x.h:
+/home/runner/work/zwrt-uboot/zwrt-uboot/arch/arm/include/asm/config.h:
+/home/runner/work/zwrt-uboot/zwrt-uboot/include/linux/kconfig.h:
+/home/runner/work/zwrt-uboot/zwrt-uboot/include/config_fallbacks.h:

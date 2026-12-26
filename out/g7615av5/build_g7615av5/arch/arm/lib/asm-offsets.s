@@ -1,0 +1,230 @@
+	.arch armv8-a+crc
+	.file	"asm-offsets.c"
+// GNU C11 (Ubuntu 13.3.0-6ubuntu2~24.04.2) version 13.3.0 (aarch64-linux-gnu)
+//	compiled by GNU C version 13.3.0, GMP version 6.3.0, MPFR version 4.2.1, MPC version 1.3.1, isl version isl-0.26-GMP
+
+// GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+// options passed: -mstrict-align -mgeneral-regs-only -mbranch-protection=none -march=armv8-a+crc -mlittle-endian -mabi=lp64 -gdwarf-4 -Os -std=gnu11 -fno-strict-aliasing -fshort-wchar -ffreestanding -fno-builtin -fno-stack-protector -fno-delete-null-pointer-checks -fstack-usage -fno-strict-overflow -fno-pic -fno-ipa-cp -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -fno-common -ffixed-x18 -fstack-clash-protection
+	.text
+.Ltext0:
+	.cfi_sections	.debug_frame
+	.file 1 "/home/runner/work/zwrt-uboot/zwrt-uboot/arch/arm/lib/asm-offsets.c"
+	.section	.text.startup.main,"ax",@progbits
+	.align	2
+	.global	main
+	.type	main, %function
+main:
+.LFB0:
+	.loc 1 27 1 view -0
+	.cfi_startproc
+	.loc 1 110 2 view .LVU1
+// /home/runner/work/zwrt-uboot/zwrt-uboot/arch/arm/lib/asm-offsets.c:111: }
+	.loc 1 111 1 is_stmt 0 view .LVU2
+	mov	w0, 0	//,
+	ret	
+	.cfi_endproc
+.LFE0:
+	.size	main, .-main
+	.text
+.Letext0:
+	.section	.debug_info,"",@progbits
+.Ldebug_info0:
+	.4byte	0x98
+	.2byte	0x4
+	.4byte	.Ldebug_abbrev0
+	.byte	0x8
+	.uleb128 0x1
+	.4byte	.LASF11
+	.byte	0xc
+	.4byte	.LASF12
+	.4byte	.LASF13
+	.4byte	.Ldebug_ranges0+0
+	.8byte	0
+	.4byte	.Ldebug_line0
+	.uleb128 0x2
+	.byte	0x8
+	.byte	0x7
+	.4byte	.LASF0
+	.uleb128 0x2
+	.byte	0x1
+	.byte	0x8
+	.4byte	.LASF1
+	.uleb128 0x2
+	.byte	0x4
+	.byte	0x7
+	.4byte	.LASF2
+	.uleb128 0x3
+	.byte	0x4
+	.byte	0x5
+	.string	"int"
+	.uleb128 0x2
+	.byte	0x2
+	.byte	0x7
+	.4byte	.LASF3
+	.uleb128 0x2
+	.byte	0x8
+	.byte	0x5
+	.4byte	.LASF4
+	.uleb128 0x2
+	.byte	0x8
+	.byte	0x5
+	.4byte	.LASF5
+	.uleb128 0x2
+	.byte	0x1
+	.byte	0x6
+	.4byte	.LASF6
+	.uleb128 0x2
+	.byte	0x1
+	.byte	0x8
+	.4byte	.LASF7
+	.uleb128 0x2
+	.byte	0x2
+	.byte	0x5
+	.4byte	.LASF8
+	.uleb128 0x2
+	.byte	0x8
+	.byte	0x7
+	.4byte	.LASF9
+	.uleb128 0x2
+	.byte	0x1
+	.byte	0x2
+	.4byte	.LASF10
+	.uleb128 0x4
+	.4byte	.LASF14
+	.byte	0x1
+	.byte	0x1a
+	.byte	0x5
+	.4byte	0x3e
+	.8byte	.LFB0
+	.8byte	.LFE0-.LFB0
+	.uleb128 0x1
+	.byte	0x9c
+	.byte	0
+	.section	.debug_abbrev,"",@progbits
+.Ldebug_abbrev0:
+	.uleb128 0x1
+	.uleb128 0x11
+	.byte	0x1
+	.uleb128 0x25
+	.uleb128 0xe
+	.uleb128 0x13
+	.uleb128 0xb
+	.uleb128 0x3
+	.uleb128 0xe
+	.uleb128 0x1b
+	.uleb128 0xe
+	.uleb128 0x55
+	.uleb128 0x17
+	.uleb128 0x11
+	.uleb128 0x1
+	.uleb128 0x10
+	.uleb128 0x17
+	.byte	0
+	.byte	0
+	.uleb128 0x2
+	.uleb128 0x24
+	.byte	0
+	.uleb128 0xb
+	.uleb128 0xb
+	.uleb128 0x3e
+	.uleb128 0xb
+	.uleb128 0x3
+	.uleb128 0xe
+	.byte	0
+	.byte	0
+	.uleb128 0x3
+	.uleb128 0x24
+	.byte	0
+	.uleb128 0xb
+	.uleb128 0xb
+	.uleb128 0x3e
+	.uleb128 0xb
+	.uleb128 0x3
+	.uleb128 0x8
+	.byte	0
+	.byte	0
+	.uleb128 0x4
+	.uleb128 0x2e
+	.byte	0
+	.uleb128 0x3f
+	.uleb128 0x19
+	.uleb128 0x3
+	.uleb128 0xe
+	.uleb128 0x3a
+	.uleb128 0xb
+	.uleb128 0x3b
+	.uleb128 0xb
+	.uleb128 0x39
+	.uleb128 0xb
+	.uleb128 0x27
+	.uleb128 0x19
+	.uleb128 0x49
+	.uleb128 0x13
+	.uleb128 0x11
+	.uleb128 0x1
+	.uleb128 0x12
+	.uleb128 0x7
+	.uleb128 0x40
+	.uleb128 0x18
+	.uleb128 0x2117
+	.uleb128 0x19
+	.byte	0
+	.byte	0
+	.byte	0
+	.section	.debug_aranges,"",@progbits
+	.4byte	0x2c
+	.2byte	0x2
+	.4byte	.Ldebug_info0
+	.byte	0x8
+	.byte	0
+	.2byte	0
+	.2byte	0
+	.8byte	.LFB0
+	.8byte	.LFE0-.LFB0
+	.8byte	0
+	.8byte	0
+	.section	.debug_ranges,"",@progbits
+.Ldebug_ranges0:
+	.8byte	.LFB0
+	.8byte	.LFE0
+	.8byte	0
+	.8byte	0
+	.section	.debug_line,"",@progbits
+.Ldebug_line0:
+	.section	.debug_str,"MS",@progbits,1
+.LASF5:
+	.string	"long long int"
+.LASF13:
+	.string	"/home/runner/work/zwrt-uboot/zwrt-uboot/out/g7615av5/build_g7615av5"
+.LASF2:
+	.string	"unsigned int"
+.LASF0:
+	.string	"long unsigned int"
+.LASF9:
+	.string	"long long unsigned int"
+.LASF12:
+	.string	"/home/runner/work/zwrt-uboot/zwrt-uboot/arch/arm/lib/asm-offsets.c"
+.LASF7:
+	.string	"unsigned char"
+.LASF14:
+	.string	"main"
+.LASF4:
+	.string	"long int"
+.LASF10:
+	.string	"_Bool"
+.LASF3:
+	.string	"short unsigned int"
+.LASF6:
+	.string	"signed char"
+.LASF8:
+	.string	"short int"
+.LASF11:
+	.ascii	"GNU C11 13.3.0 -mstrict-align -mgeneral-regs-only -mbranch-p"
+	.ascii	"rotection=none -march=armv8-a+crc -mlittle-endian -mabi=lp64"
+	.ascii	" -gdwarf-4 -Os -std=gnu11 -fno-strict-aliasing -fshort-wchar"
+	.ascii	" -ffreestanding -"
+	.string	"fno-builtin -fno-stack-protector -fno-delete-null-pointer-checks -fstack-usage -fno-strict-overflow -fno-pic -fno-ipa-cp -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -fno-common -ffixed-x18 -fstack-clash-protection"
+.LASF1:
+	.string	"char"
+	.ident	"GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+	.section	.note.GNU-stack,"",@progbits

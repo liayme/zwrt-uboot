@@ -1,0 +1,4 @@
+.zx279133-zte-g7615av5-uboot.dtb.pre.o: \
+ arch/arm/dts/.zx279133-zte-g7615av5-uboot.dtb.pre.tmp \
+ /home/runner/work/zwrt-uboot/zwrt-uboot/include/linux/kconfig.h \
+ include/generated/autoconf.h

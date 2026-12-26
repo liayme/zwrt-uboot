@@ -1,0 +1,1 @@
+cmd_board/zte/zx27913x/built-in.a := rm -f board/zte/zx27913x/built-in.a; aarch64-linux-gnu-gcc-ar rcTP board/zte/zx27913x/built-in.a board/zte/zx27913x/early_hook.o board/zte/zx27913x/zx27913x_board.o board/zte/zx27913x/zx27913x_spifc_nand.o board/zte/zx27913x/zx27913x_denali_nand.o board/zte/zx27913x/zwrt_boot.o board/zte/zx27913x/httpd_recovery.o

@@ -1,0 +1,1 @@
+cmd_cmd/built-in.a := rm -f cmd/built-in.a; aarch64-linux-gnu-gcc-ar rcTP cmd/built-in.a cmd/boot.o cmd/help.o cmd/panic.o cmd/version.o cmd/load.o cmd/net.o cmd/net-common.o cmd/nvedit.o cmd/arm/built-in.a
