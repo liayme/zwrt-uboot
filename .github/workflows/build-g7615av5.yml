@@ -1,5 +1,13 @@
 # 放入 liayme/zwrt-uboot 仓库的 .github/workflows/build-g7615av5.yml
 # 推送到 main 即自动触发；也可在 Actions 页面手动 workflow_dispatch。
+#
+# v3 变更（相对 v2）：
+#   修复 Run #1 的根因：zwrt_bootctl.c 是独立 C 程序，`#include <errno.h>` 需要
+#   ARM64 交叉 libc 头文件。apt 用了 `--no-install-recommends`，而
+#   `libc6-dev-arm64-cross`（提供 /usr/aarch64-linux-gnu/include/bits/wordsize.h）
+#   是 Recommends 而非硬依赖，被跳过 → 交叉 gcc 回退到宿主 /usr/include 报
+#   `fatal error: bits/wordsize.h: No such file or directory`。显式安装该包即可。
+# v2 变更（相对 v1）：分层诊断步骤 + 失败时倾倒被吞掉的 make 日志。
 name: Build ZWRT U-Boot for G7615AV5
 
 on:
@@ -40,8 +48,48 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y --no-install-recommends \
             build-essential gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
+            libc6-dev-arm64-cross \
             libssl-dev bison flex python3 device-tree-compiler file
-          aarch64-linux-gnu-gcc --version
+          echo "=== toolchain versions ==="
+          cc --version | head -n1
+          dtc --version
+          aarch64-linux-gnu-gcc --version | head -n1
+          python3 --version
+
+      - name: Diagnostic 1 - Generate board profiles from ZWRT DTS
+        env:
+          CROSS_COMPILE: aarch64-linux-gnu-
+        run: |
+          echo "=== dts sources ==="
+          ls tools/zwrt_zte/dts/*.dts | wc -l
+          ls tools/zwrt_zte/dts/*.dts
+          echo "=== include dirs ==="
+          ls -d tools/zwrt_zte/include dts/upstream/include || true
+          echo "=== run generator ==="
+          if ! python3 tools/zwrt_zte/zwrt_dts_to_uboot.py --uboot-root "$(pwd)"; then
+            echo "FATAL: zwrt_dts_to_uboot.py failed - traceback above" >&2
+            echo "This layer is the cpp+dtc DTS compiler, not make." >&2
+            exit 1
+          fi
+          echo "=== generated profiles ==="
+          ls board/zte/zx27913x/profiles/ | wc -l
+          ls configs/zte_g7615av5*_defconfig
+          grep -E 'CONFIG_(TARGET_ZTE_ZX27913X|ZWRT_BOARD_G7615AV5|DEFAULT_DEVICE_TREE)' \
+            configs/zte_g7615av5_defconfig
+
+      - name: Diagnostic 2 - Probe defconfig / Kconfig resolution
+        env:
+          CROSS_COMPILE: aarch64-linux-gnu-
+        run: |
+          echo "=== make zte_g7615av5_defconfig (isolated Kconfig layer) ==="
+          if ! make O=diagbuild CROSS_COMPILE=aarch64-linux-gnu- zte_g7615av5_defconfig; then
+            echo "FATAL: defconfig/Kconfig layer failed - output above" >&2
+            exit 1
+          fi
+          grep -E 'CONFIG_(TARGET_ZTE_ZX27913X|ZWRT_BOARD_G7615AV5|DEFAULT_DEVICE_TREE|BOARD_LATE_INIT|ZWRT_WEB_RECOVERY)' \
+            diagbuild/.config
+          ls -l diagbuild/.config
+          rm -rf diagbuild
 
       - name: Build g7615av5 production + probe U-Boot and zwrt-bootctl
         env:
@@ -49,7 +97,34 @@ jobs:
           BOARDS_FILTER: "g7615av5 g7615av5_probe"
           JOBS: "4"
         run: |
-          bash tools/zwrt_zte/build_all_zwrt_zte.sh out/g7615av5
+          echo "=== invoking build_all_zwrt_zte.sh (2 targets) ==="
+          if ! bash tools/zwrt_zte/build_all_zwrt_zte.sh out/g7615av5; then
+            rc=$?
+            echo "" >&2
+            echo "==============================================" >&2
+            echo "BUILD FAILED (exit $rc). Dumping captured logs below." >&2
+            echo "==============================================" >&2
+            echo "--- out/g7615av5 layout ---" >&2
+            find out/g7615av5 -maxdepth 2 | sort | head -n 80 >&2
+            echo "--- warn_*.log tails (make stderr, previously swallowed) ---" >&2
+            if find out/g7615av5 -maxdepth 1 -name 'warn_*.log' | grep -q .; then
+              find out/g7615av5 -maxdepth 1 -name 'warn_*.log' -print0 \
+                | while IFS= read -r -d '' f; do
+                    echo "--- $f (last 160 lines) ---" >&2
+                    tail -n 160 "$f" >&2
+                  done
+            else
+              echo "(no warn_*.log present - failure was NOT in make u-boot.bin;" >&2
+              echo " it happened in the DTS generator or defconfig layer above)" >&2
+            fi
+            echo "--- .config sanity (does defconfig resolve?) ---" >&2
+            for d in out/g7615av5/build_*; do
+              [ -f "$d/.config" ] && { echo "--- $d/.config ---" >&2; grep -E 'CONFIG_(TARGET_ZTE_ZX27913X|ZWRT_BOARD_|DEFAULT_DEVICE_TREE)' "$d/.config" >&2; } || true
+            done
+            echo "--- last 60 lines of the newest build dir .d or log, if any ---" >&2
+            ls -t out/g7615av5/build_*/u-boot.bin 2>/dev/null || echo "(no u-boot.bin produced)" >&2
+            exit "$rc"
+          fi
 
       - name: Build single-file installer & run host regression tests
         run: |
@@ -65,10 +140,14 @@ jobs:
           cat out/g7615av5/SHA256SUMS.txt
 
       - name: Upload workflow artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: zwrt-uboot-g7615av5-${{ github.run_number }}
-          path: out/g7615av5/*
+          path: |
+            out/g7615av5/*
+            out/g7615av5/warn_*.log
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Commit artifacts to artifacts/g7615av5 branch
