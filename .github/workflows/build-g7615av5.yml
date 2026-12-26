@@ -1,6 +1,11 @@
 # 放入 liayme/zwrt-uboot 仓库的 .github/workflows/build-g7615av5.yml
 # 推送到 main 即自动触发；也可在 Actions 页面手动 workflow_dispatch。
 #
+# v4 变更（相对 v3）：
+#   修复 Run #2 的二进制损坏问题：仓库根 .gitattributes 有 `* text eol=lf`，
+#   且 binary 白名单未含 .uimg / ELF，导致第 8 步 `git add -f out/g7615av5`
+#   对二进制执行 CRLF->LF 转换（.uimg 258400 -> 258379 B，DCRC 失败）。
+#   在产物目录写 `* binary` 覆盖根规则，并在 push 前校验 committed blob 大小。
 # v3 变更（相对 v2）：
 #   修复 Run #1 的根因：zwrt_bootctl.c 是独立 C 程序，`#include <errno.h>` 需要
 #   ARM64 交叉 libc 头文件。apt 用了 `--no-install-recommends`，而
@@ -157,10 +162,22 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B artifacts/g7615av5
+          # Root .gitattributes has `* text eol=lf` with a binary whitelist that
+          # omits .uimg / ELF; without this, git CRLF-converts binaries and breaks
+          # uImage DCRC. Scope `* binary` to the artifact directory only.
+          printf '* binary\n' > out/g7615av5/.gitattributes
           git add -f out/g7615av5
           if git diff --cached --quiet; then
             echo "No artifact changes."
           else
             git commit -m "chore(g7615av5): build ZWRT U-Boot & installer [skip ci]"
+            echo "=== guard: committed blob sizes must equal working tree sizes ==="
+            for f in out/g7615av5/*.uimg out/g7615av5/zwrt-bootctl-linux-arm64 \
+                     out/g7615av5/zwrt-uboot-install-g7615av5 out/g7615av5/SHA256SUMS.txt; do
+              bsize=$(git cat-file -s ":$f")
+              fsize=$(stat -c%s "$f")
+              echo "  $f blob=$bsize file=$fsize"
+              [ "$bsize" = "$fsize" ] || { echo "FATAL: git altered binary $f" >&2; exit 1; }
+            done
             git push --force origin artifacts/g7615av5
           fi
