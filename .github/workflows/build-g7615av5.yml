@@ -1,0 +1,87 @@
+# 放入 liayme/zwrt-uboot 仓库的 .github/workflows/build-g7615av5.yml
+# 推送到 main 即自动触发；也可在 Actions 页面手动 workflow_dispatch。
+name: Build ZWRT U-Boot for G7615AV5
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_artifacts:
+        description: 'Commit built g7615av5 artifacts into artifacts/g7615av5 branch'
+        required: false
+        default: true
+        type: boolean
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build-g7615av5.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-g7615av5
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build g7615av5 U-Boot + installer (AArch64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install AArch64 cross toolchain & host build deps
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends \
+            build-essential gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
+            libssl-dev bison flex python3 device-tree-compiler file
+          aarch64-linux-gnu-gcc --version
+
+      - name: Build g7615av5 production + probe U-Boot and zwrt-bootctl
+        env:
+          CROSS_COMPILE: aarch64-linux-gnu-
+          BOARDS_FILTER: "g7615av5 g7615av5_probe"
+          JOBS: "4"
+        run: |
+          bash tools/zwrt_zte/build_all_zwrt_zte.sh out/g7615av5
+
+      - name: Build single-file installer & run host regression tests
+        run: |
+          set -e
+          UIMG="$(ls out/g7615av5/g7615av5-zx279133-uboot2026.10-g*.uimg | head -n1)"
+          echo "UIMG=$UIMG"
+          STRIP=aarch64-linux-gnu-strip \
+            ./tools/zwrt_zte/build_installer.sh --board g7615av5 \
+              --cc aarch64-linux-gnu-gcc "$UIMG" out/g7615av5/zwrt-uboot-install-g7615av5
+          python3 tools/zwrt_zte/test_zwrt_uboot_host.py "$UIMG"
+          ls -lh out/g7615av5/
+          (cd out/g7615av5 && sha256sum *.uimg zwrt-bootctl-linux-arm64 zwrt-uboot-install-g7615av5 *.sym > SHA256SUMS.txt)
+          cat out/g7615av5/SHA256SUMS.txt
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: zwrt-uboot-g7615av5-${{ github.run_number }}
+          path: out/g7615av5/*
+          retention-days: 30
+
+      - name: Commit artifacts to artifacts/g7615av5 branch
+        if: ${{ github.event_name == 'push' || inputs.commit_artifacts != false }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B artifacts/g7615av5
+          git add -f out/g7615av5
+          if git diff --cached --quiet; then
+            echo "No artifact changes."
+          else
+            git commit -m "chore(g7615av5): build ZWRT U-Boot & installer [skip ci]"
+            git push --force origin artifacts/g7615av5
+          fi
